@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -55,7 +55,9 @@ public class OnlineServerEntryMixin {
     }
 
     @Inject(at = @At("TAIL"), method = "extractContent")
-    public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float tickDelta, CallbackInfo info) {
+    public void render(GuiGraphicsExtractor guiGraphics, boolean hovered, CallbackInfo info) {
+        // 26.4: extractContent gets only the GuiGraphicsExtractor and the hover flag; the mouse position comes from it
+        int mouseX = guiGraphics.mouseX(), mouseY = guiGraphics.mouseY();
         APIResponse apiResponse = ServerCountryFlags.servers.get(serverData.ip);
         FlagRenderInfo flagRenderInfo = ServerCountryFlags.getFlagRenderInfo(apiResponse);
 
@@ -111,7 +113,7 @@ public class OnlineServerEntryMixin {
 
         //RenderSystem.enableBlend();
         guiGraphics.pose().pushMatrix();
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, textureId, startingX, startingY, 0.0F, 0.F, width, height, width, height);
+        guiGraphics.blit(GuiPipeline.TEXTURED, textureId, startingX, startingY, 0.0F, 0.F, width, height, width, height);
         guiGraphics.pose().popMatrix();
 
         if (Config.cfg.flagBorder) {

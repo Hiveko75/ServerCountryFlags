@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -142,7 +142,7 @@ public class ServerMapScreen extends Screen {
     @Override
     public void init() {
 
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                 Component.translatable("selectServer.refresh"),
                 (button) -> {
                     this.clearWidgets();
@@ -171,15 +171,17 @@ public class ServerMapScreen extends Screen {
                 }
         ).bounds(this.width / 2 - 105, this.height - 26, 100, 20).build());
 
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                 Component.translatable("gui.back"),
                 (button) -> Minecraft.getInstance().gui.setScreen(this.parent)
         ).bounds(this.width / 2 + 5, this.height - 26, 100, 20).build());
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor context) {
+        // 26.4: the mouse position comes from the GuiGraphicsExtractor
+        int mouseX = context.mouseX(), mouseY = context.mouseY();
+        super.extractRenderState(context);
         context.centeredText(this.font, this.getTitle().getVisualOrderText(), this.width / 2, 12, 0xFFFFFFFF);
         context.fill(0, 32, this.width, this.height - 32, 0xAA000000);
 
@@ -194,7 +196,7 @@ public class ServerMapScreen extends Screen {
         mapStartX = this.width / 2 - mapWidth / 2;
         mapStartY = 32 + ((this.height - 64) / 2 - mapHeight / 2);
 
-        context.blit(RenderPipelines.GUI_TEXTURED, MAP_TEXTURE, mapStartX, mapStartY, (float)(mapWidth * zoomedAreaStartX), (float)(mapHeight * zoomedAreaStartY), mapWidth, mapHeight, (int)(mapWidth * zoomedAreaWidth), (int)(mapHeight * zoomedAreaHeight), mapWidth, mapHeight);
+        context.blit(GuiPipeline.TEXTURED, MAP_TEXTURE, mapStartX, mapStartY, (float)(mapWidth * zoomedAreaStartX), (float)(mapHeight * zoomedAreaStartY), mapWidth, mapHeight, (int)(mapWidth * zoomedAreaWidth), (int)(mapHeight * zoomedAreaHeight), mapWidth, mapHeight);
         Point hoveredPoint = null;
 
         int pointHeight = mapHeight / 20;
@@ -308,7 +310,7 @@ public class ServerMapScreen extends Screen {
             // Blitting at 0, 0 and translating with doubles, because we need more precision than int scaled pixels
             context.pose().pushMatrix();
             context.pose().translate((float) pointStartX, (float) pointStartY);
-            context.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0, 0, pointWidth, pointHeight, pointWidth, pointHeight);
+            context.blit(GuiPipeline.TEXTURED, texture, 0, 0, 0, 0, pointWidth, pointHeight, pointWidth, pointHeight);
             context.pose().popMatrix();
             context.disableScissor();
         }

@@ -233,6 +233,8 @@ public class Config {
                 }
             });
             watcherThread.setName("File watcher");
+            // Background thread: it must not keep the game process alive after the game closes.
+            watcherThread.setDaemon(true);
             watcherThread.start();
         } catch (IOException e) {
             ServerCountryFlags.LOGGER.error("Couldn't initialize WatchService");
